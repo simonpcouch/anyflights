@@ -198,6 +198,31 @@ download_file_wrapper <- function(url, file_path, quiet = TRUE){
   out
 }
 
+# Convert `time_hour` from the airport-local wall clock that the BTS data
+# arrives with (numerically stored as UTC, e.g. 9am-Pacific encoded as
+# "2023-01-01 09:00:00 UTC") into the correct UTC instant ("2023-01-01
+# 17:00:00 UTC"). Joining against `get_weather()`, which already publishes
+# UTC observation instants, then works correctly across multiple origin time
+# zones. Row order in `data` is preserved.
+flights_time_hour_to_utc <- function(data, airports_data) {
+  tz_lookup <- airports_data$tzone[match(data$origin, airports_data$faa)]
+  unique_tz <- unique(stats::na.omit(tz_lookup))
+
+  out <- lubridate::with_tz(data$time_hour, "UTC")
+  for (tz in unique_tz) {
+    idx <- which(!is.na(tz_lookup) & tz_lookup == tz)
+    if (length(idx)) {
+      out[idx] <- lubridate::with_tz(
+        lubridate::force_tz(data$time_hour[idx], tzone = tz),
+        "UTC"
+      )
+    }
+  }
+  data$time_hour <- out
+  data
+}
+
+
 # get_flights utilities --------------------------------------------------
 
 download_month <- function(year, month, dir, flight_exdir, pb, diff_fn) {

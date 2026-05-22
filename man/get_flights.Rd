@@ -45,9 +45,13 @@ A data frame with ~1k-500k rows and 19 variables:
   \code{\link{get_airports}} for additional metadata.}
 \item{\code{air_time}}{Amount of time spent in the air, in minutes}
 \item{\code{distance}}{Distance between airports, in miles}
-\item{\code{time_hour}}{Scheduled date and hour of the flight as a 
-  \code{POSIXct} date. Along with \code{origin}, can be used to join 
-  flights data to weather data.}
+\item{\code{time_hour}}{Scheduled date and hour of the flight as a UTC
+  \code{POSIXct} instant. The BTS source publishes scheduled departures in
+  the airport's local wall clock; \code{get_flights()} interprets those
+  wall clocks using the IANA \code{tzone} for each \code{origin} (from
+  \code{\link{get_airports}}) and stores the resulting UTC instant. Along
+  with \code{origin}, this column can be used to join flights data to
+  weather data.}
 }
 }
 \description{
