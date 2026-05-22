@@ -1,11 +1,12 @@
 # anyflights (development version)
 
-* `time_hour` in both `get_flights()` and `get_weather()` is now tagged with
-  each origin airport's local IANA time zone (looked up from
-  `get_airports()$tzone`), matching the convention used by `nycflights13`.
-  This makes the `(origin, time_hour)` join between flights and weather
-  return correct results across multiple time zones, where previously the
-  two columns disagreed for any non-UTC airport (#28, @ismayc).
+* `get_flights()` now reinterprets the BTS source's airport-local scheduled
+  departure wall clocks as proper UTC instants in the `time_hour` column,
+  using each origin's IANA time zone (looked up from `get_airports()$tzone`).
+  `get_weather()$time_hour` already publishes UTC observation instants, so
+  the canonical `(origin, time_hour)` join between flights and weather now
+  returns correct rows across multiple time zones, where previously the two
+  columns disagreed for any non-UTC airport (#28, @ismayc).
 
 # anyflights 0.3.5
 
