@@ -268,7 +268,6 @@ get_flight_data <- function(path, station) {
       # convert column classes
       dep_time = as.integer(dep_time),
       sched_dep_time = as.integer(sched_dep_time),
-      flight = as.factor(flight),
       # mutate some help time columns
       hour = sched_dep_time %/% 100,
       minute = sched_dep_time %% 100,
@@ -433,7 +432,7 @@ get_weather_for_station <- function(station, year, dir,
     # mutate some new useful columns
     dplyr::mutate(time = as.POSIXct(strptime(time, "%Y-%m-%d %H:%M")),
                   wind_speed = as.numeric(wind_speed) * 1.15078, # convert to mpg
-                  wind_gust = as.numeric(wind_speed) * 1.15078,
+                  wind_gust = as.numeric(wind_gust) * 1.15078,
                   year = as.integer(year),
                   month = as.integer(lubridate::month(time)),
                   day = lubridate::mday(time),
